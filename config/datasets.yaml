@@ -1,0 +1,449 @@
+# Unified multi-site dataset configuration for ARMD Resistance Memory Study
+# Supports seamless switching across ARMD-MGB, ARMD-Stanford, and UTSW external validation cohorts.
+
+active_dataset: armd_mgb_v2
+random_seed: 42
+
+duckdb:
+  threads: 8
+  memory_limit: "8GB"
+  null_strings: ["", "NA", "NaN", "NULL", "null", "Null", "None"]
+
+datasets:
+  armd_mgb_v2:
+    description: "Mass General Brigham ARMD v2.0.0 (PhysioNet)"
+    raw_dir: "data/armd_mgb_v2"  # Or set environment variable ARMD_MGB_DIR
+    tables:
+      cohort:
+        filename: "microbiology_cohort.csv"
+        columns:
+          patient_id: "anon_id"
+          encounter_id: "pat_enc_csn_id_coded"
+          order_id: "order_proc_id_coded"
+          ordering_mode: "ordering_mode"
+          culture_site: "culture_description"
+          was_positive: "was_positive"
+          organism: "organism"
+          antibiotic: "antibiotic"
+          susceptibility: "susceptibility"
+          order_time: "order_time_jittered_utc_shifted"
+      implied_susceptibility:
+        filename: "implied_susceptibility.csv"
+        columns:
+          patient_id: "anon_id"
+          encounter_id: "pat_enc_csn_id_coded"
+          order_id: "order_proc_id_coded"
+          ordering_mode: "ordering_mode"
+          culture_site: "culture_description"
+          was_positive: "was_positive"
+          organism: "organism"
+          antibiotic: "antibiotic"
+          susceptibility: "susceptibility"
+          implied_susceptibility: "implied_susceptibility"
+          order_time: "order_time_jittered_utc_shifted"
+      prior_resistance:
+        filename: "prior_microbial_resistance.csv"
+        columns:
+          patient_id: "anon_id"
+          encounter_id: "pat_enc_csn_id_coded"
+          order_id: "order_proc_id_coded"
+          organism: "organism"
+          antibiotic: "antibiotic"
+          days_to_culture: "resistant_time_to_cultureTime"
+          order_time: "order_time_jittered_utc_shifted"
+          recorded_time: "recorded_resistsant_time_shifted"  # Note upstream typo: resistsant
+      prior_org:
+        filename: "prior_org.csv"
+        columns:
+          patient_id: "anon_id"
+          encounter_id: "pat_enc_csn_id_coded"
+          order_id: "order_proc_id_coded"
+          days_to_culture: "prior_infecting_organism_days_to_culture"
+          prior_organism: "prior_organism"
+          order_time: "order_time_jittered_utc_shifted"
+          recorded_time: "prior_infecting_organism_recorded_time_shifted"
+      prior_abx:
+        filename: "prior_abx.csv"
+        columns:
+          patient_id: "anon_id"
+          encounter_id: "pat_enc_csn_id_coded"
+          order_id: "order_proc_id_coded"
+          medication_name: "medication_name"
+          days_to_culture: "medication_time_to_cultureTime"
+          medication_category: "medication_category"
+          order_time: "order_time_jittered_utc_shifted"
+          recorded_time: "medicationOrderDTS_shifted"
+      demographics:
+        filename: "demographics.csv"
+        columns:
+          patient_id: "anon_id"
+          encounter_id: "pat_enc_csn_id_coded"
+          order_id: "order_proc_id_coded"
+          age: "age"
+          gender: "gender"
+      ward:
+        filename: "ward_type.csv"
+        columns:
+          patient_id: "anon_id"
+          encounter_id: "pat_enc_csn_id_coded"
+          order_id: "order_proc_id_coded"
+          ward_ip: "hosp_ward_IP"
+          ward_op: "hosp_ward_OP"
+          ward_er: "hosp_ward_ER"
+          ward_icu: "hosp_ward_ICU"
+          order_time: "order_time_jittered_utc_shifted"
+      comorbidity:
+        filename: "comorbidity.csv"
+        columns:
+          patient_id: "anon_id"
+          encounter_id: "pat_enc_csn_id_coded"
+          order_id: "order_proc_id_coded"
+          icd10: "ICD10"
+          category: "category"
+          order_time: "order_time_jittered_utc_shifted"
+      procedures:
+        filename: "prior_procedures.csv"
+        columns:
+          patient_id: "anon_id"
+          encounter_id: "pat_enc_csn_id_coded"
+          order_id: "order_proc_id_coded"
+          procedure_description: "procedure_description"
+          days_to_culture: "procedure_days_culture"
+          order_time: "order_time_jittered_utc_shifted"
+      nursing_home:
+        filename: "nursing_home_visits.csv"
+        columns:
+          patient_id: "anon_id"
+          encounter_id: "pat_enc_csn_id_coded"
+          order_id: "order_proc_id_coded"
+          nh_visit_flag: "nursing_home_visit_culture"
+          order_time: "order_time_jittered_utc_shifted"
+          visit_date: "visit_date_shifted"
+      adi:
+        filename: "adi_scores.csv"
+        columns:
+          patient_id: "anon_id"
+          encounter_id: "pat_enc_csn_id_coded"
+          order_id: "order_proc_id_coded"
+          adi_score: "adi_score"
+          adi_state_rank: "adi_state_rank"
+          order_time: "order_time_jittered_utc_shifted"
+      labs:
+        filename: "labs.csv"
+        columns:
+          patient_id: "anon_id"
+          encounter_id: "pat_enc_csn_id_coded"
+          order_id: "order_proc_id_coded"
+          period_day: "Period_Day"
+      vitals:
+        filename: "vitals.csv"
+        columns:
+          patient_id: "anon_id"
+          encounter_id: "pat_enc_csn_id_coded"
+          order_id: "order_proc_id_coded"
+
+  armd_utsw:
+    description: "UT Southwestern Medical Center ARMD (Dryad doi:10.5061/dryad.0rxwdbsd5)"
+    raw_dir: "data/armd_utsw"  # Or set environment variable ARMD_UTSW_DIR
+    tables:
+      cohort:
+        filename: "microbiology_cultures_cohort.csv"
+        columns:
+          patient_id: "anon_id"
+          encounter_id: "pat_enc_csn_id_coded"
+          order_id: "order_proc_id_coded"
+          ordering_mode: "ordering_mode"
+          culture_site: "culture_description"
+          was_positive: "was_positive"
+          organism: "organism"
+          antibiotic: "antibiotic"
+          susceptibility: "susceptibility"
+          order_time: "order_time_jittered"
+      prior_resistance:
+        filename: "microbiology_cultures_microbial_resistance.csv"
+        columns:
+          patient_id: "anon_id"
+          encounter_id: "pat_enc_csn_id_coded"
+          order_id: "order_proc_id_coded"
+          organism: "organism"
+          antibiotic: "antibiotic"
+          days_to_culture: "resistant_time_to_culturetime"
+          order_time: "order_time_jittered"
+      prior_org:
+        filename: "microbiology_cultures_prior_infecting_organism.csv"
+        columns:
+          patient_id: "anon_id"
+          encounter_id: "pat_enc_csn_id_coded"
+          order_id: "order_proc_id_coded"
+          days_to_culture: "prior_infecting_organism_days_to_culture"
+          prior_organism: "prior_organism"
+          order_time: "order_time_jittered"
+      prior_abx:
+        filename: "microbiology_cultures_prior_med.csv"
+        columns:
+          patient_id: "anon_id"
+          encounter_id: "pat_enc_csn_id_coded"
+          order_id: "order_proc_id_coded"
+          medication_name: "medication_name"
+          days_to_culture: "medication_time_to_culturetime"
+          medication_category: "medication_category"
+          order_time: "order_time_jittered"
+      abx_class:
+        filename: "microbiology_cultures_antibiotic_class_exposure.csv"
+        columns:
+          patient_id: "anon_id"
+          encounter_id: "pat_enc_csn_id_coded"
+          order_id: "order_proc_id_coded"
+          medication_name: "medication_name"
+          antibiotic_class: "antibiotic_class"
+          days_to_culture: "time_to_culturetime"
+          order_time: "order_time_jittered"
+      demographics:
+        filename: "microbiology_cultures_demographics.csv"
+        columns:
+          patient_id: "anon_id"
+          encounter_id: "pat_enc_csn_id_coded"
+          order_id: "order_proc_id_coded"
+          age: "age"
+          gender: "gender"
+      ward:
+        filename: "microbiology_cultures_ward_info.csv"
+        columns:
+          patient_id: "anon_id"
+          encounter_id: "pat_enc_csn_id_coded"
+          order_id: "order_proc_id_coded"
+          ward_ip: "hosp_ward_IP"
+          ward_op: "hosp_ward_OP"
+          ward_er: "hosp_ward_ER"
+          ward_icu: "hosp_ward_ICU"
+          order_time: "order_time_jittered"
+      procedures:
+        filename: "microbiology_cultures_prior_procedures.csv"
+        columns:
+          patient_id: "anon_id"
+          encounter_id: "pat_enc_csn_id_coded"
+          order_id: "order_proc_id_coded"
+          procedure_description: "procedure_description"
+          days_to_culture: "procedure_time_to_culturetime"
+          order_time: "order_time_jittered"
+      nursing_home:
+        filename: "microbiology_cultures_nursing_home_visits.csv"
+        columns:
+          patient_id: "anon_id"
+          encounter_id: "pat_enc_csn_id_coded"
+          order_id: "order_proc_id_coded"
+          nh_visit_flag: "nursing_home_visit_culture"
+          order_time: "order_time_jittered"
+      adi:
+        filename: "microbiology_cultures_adi_scores.csv"
+        columns:
+          patient_id: "anon_id"
+          encounter_id: "pat_enc_csn_id_coded"
+          order_id: "order_proc_id_coded"
+          adi_score: "adi_score"
+          adi_state_rank: "adi_state_rank"
+          order_time: "order_time_jittered"
+
+  armd_ecuh:
+    description: "ECU Health ARMD (Dryad doi:10.5061/dryad.7sqv9s55x)"
+    raw_dir: "data/armd_ecuh"  # Or set environment variable ARMD_ECUH_DIR
+    tables:
+      cohort:
+        filename: "00_microbiology_cultures_cohort.csv"
+        columns:
+          patient_id: "anon_id"
+          encounter_id: "pat_enc_csn_id_coded"
+          order_id: "order_proc_id_coded"
+          ordering_mode: "ordering_mode"
+          culture_site: "culture_description"
+          was_positive: "was_positive"
+          organism: "organism"
+          antibiotic: "antibiotic"
+          susceptibility: "susceptibility"
+          order_time: "order_time_jittered"
+      prior_resistance:
+        filename: "07_microbiology_cultures_microbial_resistance.csv"
+        columns:
+          patient_id: "anon_id"
+          encounter_id: "pat_enc_csn_id_coded"
+          order_id: "order_proc_id_coded"
+          organism: "organism"
+          antibiotic: "antibiotic"
+          days_to_culture: "resistant_time_to_culturetime"
+          order_time: "order_time_jittered"
+      prior_org:
+        filename: "09_microbiology_cultures_prior_infecting_organism.csv"
+        columns:
+          patient_id: "anon_id"
+          encounter_id: "pat_enc_csn_id_coded"
+          order_id: "order_proc_id_coded"
+          days_to_culture: "prior_infecting_organism_days_to_culture"
+          prior_organism: "prior_organism"
+          order_time: "order_time_jittered"
+      prior_abx:
+        filename: "010_microbiology_cultures_prior_med.csv"
+        columns:
+          patient_id: "anon_id"
+          encounter_id: "pat_enc_csn_id_coded"
+          order_id: "order_proc_id_coded"
+          medication_name: "medication_name"
+          days_to_culture: "medication_time_to_culturetime"
+          medication_category: "medication_category"
+          order_time: "order_time_jittered"
+      abx_class:
+        filename: "02_microbiology_cultures_antibiotic_class_exposure.csv"
+        columns:
+          patient_id: "anon_id"
+          encounter_id: "pat_enc_csn_id_coded"
+          order_id: "order_proc_id_coded"
+          medication_name: "medication_name"
+          antibiotic_class: "antibiotic_class"
+          days_to_culture: "time_to_culturetime"
+          order_time: "order_time_jittered"
+      demographics:
+        filename: "05_microbiology_cultures_demographics.csv"
+        columns:
+          patient_id: "anon_id"
+          encounter_id: "pat_enc_csn_id_coded"
+          order_id: "order_proc_id_coded"
+          age: "age"
+          gender: "gender"
+      ward:
+        filename: "012_microbiology_cultures_ward_info.csv"
+        columns:
+          patient_id: "anon_id"
+          encounter_id: "pat_enc_csn_id_coded"
+          order_id: "order_proc_id_coded"
+          ward_ip: "hosp_ward_IP"
+          ward_op: "hosp_ward_OP"
+          ward_er: "hosp_ward_ER"
+          ward_icu: "hosp_ward_ICU"
+          order_time: "order_time_jittered"
+      procedures:
+        filename: "011_microbiology_cultures_prior_procedures.csv"
+        columns:
+          patient_id: "anon_id"
+          encounter_id: "pat_enc_csn_id_coded"
+          order_id: "order_proc_id_coded"
+          procedure_description: "procedure_description"
+          days_to_culture: "procedure_time_to_culturetime"
+          order_time: "order_time_jittered"
+      nursing_home:
+        filename: "08_microbiology_cultures_nursing_home_visits.csv"
+        columns:
+          patient_id: "anon_id"
+          encounter_id: "pat_enc_csn_id_coded"
+          order_id: "order_proc_id_coded"
+          nh_visit_flag: "nursing_home_visit_culture"
+          order_time: "order_time_jittered"
+      adi:
+        filename: "01_microbiology_cultures_adi_scores.csv"
+        columns:
+          patient_id: "anon_id"
+          encounter_id: "pat_enc_csn_id_coded"
+          order_id: "order_proc_id_coded"
+          adi_score: "adi_score"
+          adi_state_rank: "adi_state_rank"
+          order_time: "order_time_jittered"
+
+  armd_stanford:
+    description: "Stanford Health Care ARMD (Dryad)"
+    raw_dir: "data/armd_stanford"  # Or set environment variable ARMD_STANFORD_DIR
+    tables:
+      cohort:
+        filename: "microbiology_cultures_cohort.csv"
+        columns:
+          patient_id: "anon_id"
+          encounter_id: "pat_enc_csn_id_coded"
+          order_id: "order_proc_id_coded"
+          ordering_mode: "ordering_mode"
+          culture_site: "culture_description"
+          was_positive: "was_positive"
+          organism: "organism"
+          antibiotic: "antibiotic"
+          susceptibility: "susceptibility"
+          order_time: "order_time_jittered_utc"
+      prior_resistance:
+        filename: "microbiology_cultures_microbial_resistance.csv"
+        columns:
+          patient_id: "anon_id"
+          encounter_id: "pat_enc_csn_id_coded"
+          order_id: "order_proc_id_coded"
+          organism: "organism"
+          antibiotic: "antibiotic"
+          days_to_culture: "resistant_time_to_culturetime"
+          order_time: "order_time_jittered_utc"
+      prior_org:
+        filename: "microbiology_culture_prior_infecting_organism.csv"
+        columns:
+          patient_id: "anon_id"
+          encounter_id: "pat_enc_csn_id_coded"
+          order_id: "order_proc_id_coded"
+          days_to_culture: "prior_infecting_organism_days_to_culutre"  # Upstream typo: culutre
+          prior_organism: "prior_organism"
+          order_time: "order_time_jittered_utc"
+      prior_abx:
+        filename: "microbiology_cultures_prior_med.csv"
+        columns:
+          patient_id: "anon_id"
+          encounter_id: "pat_enc_csn_id_coded"
+          order_id: "order_proc_id_coded"
+          medication_name: "medication_name"
+          days_to_culture: "medication_time_to_culturetime"
+          medication_category: "medication_category"
+          order_time: "order_time_jittered_utc"
+      abx_class:
+        filename: "microbiology_cultures_antibiotic_class_exposure.csv"
+        columns:
+          patient_id: "anon_id"
+          encounter_id: "pat_enc_csn_id_coded"
+          order_id: "order_proc_id_coded"
+          medication_name: "medication_name"
+          antibiotic_class: "antibiotic_class"
+          days_to_culture: "time_to_culturetime"
+          order_time: "order_time_jittered_utc"
+      demographics:
+        filename: "microbiology_cultures_demographics.csv"
+        columns:
+          patient_id: "anon_id"
+          encounter_id: "pat_enc_csn_id_coded"
+          order_id: "order_proc_id_coded"
+          age: "age"
+          gender: "gender"
+      ward:
+        filename: "microbiology_cultures_ward_info.csv"
+        columns:
+          patient_id: "anon_id"
+          encounter_id: "pat_enc_csn_id_coded"
+          order_id: "order_proc_id_coded"
+          ward_ip: "hosp_ward_IP"
+          ward_op: "hosp_ward_OP"
+          ward_er: "hosp_ward_ER"
+          ward_icu: "hosp_ward_ICU"
+          order_time: "order_time_jittered_utc"
+      procedures:
+        filename: "microbiology_cultures_priorprocedures.csv"
+        columns:
+          patient_id: "anon_id"
+          encounter_id: "pat_enc_csn_id_coded"
+          order_id: "order_proc_id_coded"
+          procedure_description: "procedure_description"
+          days_to_culture: "procedure_time_to_culturetime"
+          order_time: "order_time_jittered_utc"
+      nursing_home:
+        filename: "microbiology_cultures_nursing_home_visits.csv"
+        columns:
+          patient_id: "anon_id"
+          encounter_id: "pat_enc_csn_id_coded"
+          order_id: "order_proc_id_coded"
+          nh_visit_flag: "nursing_home_visit_culture"
+          order_time: "order_time_jittered_utc"
+      adi:
+        filename: "microbiology_cultures_adi_scores.csv"
+        columns:
+          patient_id: "anon_id"
+          encounter_id: "pat_enc_csn_id_coded"
+          order_id: "order_proc_id_coded"
+          adi_score: "adi_score"
+          adi_state_rank: "adi_state_rank"
+          order_time: "order_time_jittered_utc"
